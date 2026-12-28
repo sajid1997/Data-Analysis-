@@ -1,30 +1,23 @@
-/*✅ Q5 — Salary vs Department Average Flag
+/* Salary vs Department Average Flag
+ Compare each employee's salary with their department average. */
 
-For each employee, add a column:
-Above Dept Avg
-Below Dept Avg
-Below Dept Avg
-Return:
-
-EmployeeName
-Department
-Salary
-DeptAvgSalar
-SalaryFlag*/
-
-WITH AVG_SALARY
-as
+;WITH DepartmentAverage AS
 (
- select Department, AVG(Salary) as DeptAvgSalary
- from mulazim 
- Group by Department
+    SELECT Department, AVG(CAST(Salary AS DECIMAL(18, 2))) AS DeptAvgSalary
+    FROM Mulazim
+    GROUP BY Department
 )
-
-Select m.EmployeeName, m.Department, m.Salary, A.DeptAvgSalary,
-Case
-When m.salary > A.DeptAvgSalary then 'Above Dept Avg'
-when m.Salary < A.DeptAvgSalary then 'Below Dept Avg'
-Else 'Equal Dept Avg'
-End as SalaryFlag
-from mulazim m
-inner join AVG_SALARY A on A.Department = m.Department
+SELECT
+    M.EmployeeName,
+    M.Department,
+    M.Salary,
+    A.DeptAvgSalary,
+    CASE
+        WHEN M.Salary > A.DeptAvgSalary THEN 'Above Dept Avg'
+        WHEN M.Salary < A.DeptAvgSalary THEN 'Below Dept Avg'
+        ELSE 'Equal Dept Avg'
+    END AS SalaryFlag
+FROM Mulazim AS M
+INNER JOIN DepartmentAverage AS A
+    ON A.Department = M.Department
+ORDER BY M.Department, M.EmployeeName;
