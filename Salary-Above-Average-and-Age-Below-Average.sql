@@ -1,23 +1,26 @@
-/*✅ Q6 — Expected Output Format (Example)
+/* Employees whose salary is above their department average
+and whose age is below their department average.
+Expected table: Mulazim(EmployeeName, Department, Salary, Age). */
 
-Condition:
-Salary > department average salary
-Age < department average age
-
-Example Result Table:
-EmployeeName
-Department
-Salary
-Age*/
-
-With EMPloyee_Details as
+;WITH DepartmentMetrics AS
 (
- Select Department, AVG(Salary) as AVG_SALARY, AVG(Age) as AVG_Age
- from mulazim 
- Group by Department
+    SELECT
+        Department,
+        AVG(CAST(Salary AS DECIMAL(18, 2))) AS AverageSalary,
+        AVG(CAST(Age AS DECIMAL(18, 2))) AS AverageAge
+    FROM Mulazim
+    GROUP BY Department
 )
-select M.EmployeeName, M.Department, M.salary, E.AVG_SALARY, E.AVG_Age
-from Mulazim M
-inner join EMPloyee_Details E on 
-E.Department = M.Department
-Where M.Salary > E.AVG_SALARY AND M.Age < E.AVG_Age
+SELECT
+    M.EmployeeName,
+    M.Department,
+    M.Salary,
+    M.Age,
+    D.AverageSalary,
+    D.AverageAge
+FROM Mulazim AS M
+INNER JOIN DepartmentMetrics AS D
+    ON D.Department = M.Department
+WHERE M.Salary > D.AverageSalary
+  AND M.Age < D.AverageAge
+ORDER BY M.Department, M.Salary DESC;
